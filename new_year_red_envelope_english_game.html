@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>🧧 新年紅包英文挑戰</title>
+<style>
+:root{--red:#b72d38;--gold:#f3cf7a;--ink:#392b2b;--cream:#fff8eb}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(135deg,#fff4df,#f9e6d6);font-family:system-ui,-apple-system,"Noto Sans TC",sans-serif;color:var(--ink)}
+main{max-width:900px;margin:auto;padding:22px 16px 48px}.hero{text-align:center;background:var(--red);color:white;border:4px solid var(--gold);border-radius:22px;padding:24px 16px;box-shadow:0 8px 22px #78332b22}
+h1{margin:0;font-size:clamp(25px,5vw,40px)}.hero p{margin:8px 0 0;color:#ffe9b5}
+.panel{background:#fffdf8;border:1px solid #ead9bd;border-radius:18px;padding:18px;margin-top:18px;box-shadow:0 4px 14px #6b422010}
+.row{display:flex;gap:12px;justify-content:space-between;align-items:center;flex-wrap:wrap}.stats{font-weight:700;color:#8d2932}.progress{height:9px;background:#eee2d2;border-radius:20px;overflow:hidden;margin:12px 0}.bar{height:100%;background:#d49b36;width:0;transition:.2s}
+h2{margin:0 0 8px;color:#9d2934}.sub{color:#776c60;font-size:14px}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px}
+.card{min-height:112px;border:0;border-radius:13px;background:var(--red);color:var(--gold);font-size:30px;font-weight:800;cursor:pointer;box-shadow:0 4px 0 #7e1b27;padding:10px;overflow-wrap:anywhere}
+.card.open{background:#fff0cf;color:#382d2a;border:2px solid #d5a64d;font-size:15px;box-shadow:none}.card.matched{background:#e1f0df;color:#23623b;border:2px solid #8fbd8c;font-size:15px;box-shadow:none;cursor:default}
+button.action{border:0;border-radius:10px;padding:11px 16px;background:#a72b36;color:white;font-weight:700;cursor:pointer}button.secondary{background:#efe5d8;color:#493d35}
+.notice{padding:12px;background:#fff2d6;border-radius:12px;margin-top:12px;text-align:center}.hidden{display:none}
+.scenarios{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.scene{background:#fff8eb;border:1px solid #e4cfaa;border-radius:13px;padding:14px}.scene p{margin:0 0 10px;font-weight:650}.scene select{width:100%;padding:10px;border:1px solid #d9c6a7;border-radius:9px;background:white;font:inherit}
+.result{font-size:14px;margin-top:8px;font-weight:650}.good{color:#23723d}.bad{color:#b52c38}
+.finish{text-align:center;background:#fff2d6;border-radius:14px;padding:18px;margin-top:14px}
+@media(max-width:560px){.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.card{min-height:100px}.scenarios{grid-template-columns:1fr}main{padding:14px 10px 32px}}
+</style>
+</head>
+<body>
+<main>
+<header class="hero"><h1>🧧 新年紅包英文挑戰</h1><p>New Year Red Envelope English Challenge</p></header>
+<section class="panel" id="memory">
+ <div class="row"><div><h2>第一關｜記憶翻牌</h2><div class="sub">翻開兩張牌，配對中文祝福語與英文意思。</div></div><div class="stats" id="stats">配對 0 / 12　｜　翻牌 0 次</div></div>
+ <div class="progress"><div class="bar" id="bar"></div></div>
+ <div class="grid" id="grid"></div>
+ <div class="notice" id="memoryMsg">翻開任意兩張卡牌，開始挑戰！</div>
+ <div class="row" style="margin-top:12px"><button class="action secondary" id="reset">重新洗牌</button><span class="sub">小技巧：記住卡牌的位置，挑戰最少翻牌次數！</span></div>
+</section>
+<section class="panel hidden" id="scenario">
+ <div class="row"><div><h2>第二關｜情境祝福配對</h2><div class="sub">讀懂情境，選出最適合說的英文祝福語。</div></div><div class="stats" id="scenarioScore">答對 0 / 8</div></div>
+ <div class="scenarios" id="scenarios"></div>
+ <div class="row" style="margin-top:16px"><button class="action" id="check">檢查答案</button><button class="action secondary" id="again">再玩一次情境題</button></div>
+ <div class="finish hidden" id="finish"></div>
+</section>
+</main>
+<script>
+const pairs=[
+["恭喜發財","Wishing you wealth and prosperity!"],
+["新年快樂","Happy New Year!"],
+["身體健康","Wishing you good health!"],
+["心想事成","May all your dreams come true!"],
+["萬事如意","May everything go your way!"],
+["學業進步","Make great progress in your studies!"],
+["大吉大利","Wishing you great luck!"],
+["平安順利","Wishing you peace and good luck!"],
+["天天開心","May every day bring you happiness!"],
+["財源廣進","May money come your way!"],
+["年年有餘","Wishing you abundance every year!"],
+["好運連連","Wishing you lots of good luck!"]
+];
+const situations=[
+["You are greeting your family at the start of the new year.","Happy New Year!"],
+["You want to wish your grandma a healthy year.","Wishing you good health!"],
+["Your friend is studying hard for an important exam.","Make great progress in your studies!"],
+["Your parents hope their business will do well and earn more money.","Wishing you wealth and prosperity!"],
+["Your friend is starting a new project. You hope everything goes well.","May everything go your way!"],
+["You want to wish someone success and good fortune.","Wishing you great luck!"],
+["You hope your friend can achieve a big goal this year.","May all your dreams come true!"],
+["You want to wish your family a peaceful and smooth year.","Wishing you peace and good luck!"]
+];
+let deck=[],first=null,lock=false,moves=0,matched=new Set();
+const $=id=>document.getElementById(id);
+function shuffle(a){return [...a].sort(()=>Math.random()-.5)}
+function start(){deck=shuffle(pairs.flatMap((p,i)=>[{pair:i,text:p[0],kind:"zh"},{pair:i,text:p[1],kind:"en"}]));first=null;lock=false;moves=0;matched=new Set();$("scenario").classList.add("hidden");$("grid").innerHTML="";deck.forEach((c,i)=>{let b=document.createElement("button");b.className="card";b.textContent="福";b.setAttribute("aria-label","蓋牌");b.onclick=()=>flip(i,b);$("grid").appendChild(b)});update();$("memoryMsg").textContent="翻開任意兩張卡牌，開始挑戰！"}
+function update(){$("stats").textContent=`配對 ${matched.size} / 12　｜　翻牌 ${moves} 次`;$("bar").style.width=(matched.size/12*100)+"%"}
+function flip(i,b){if(lock||matched.has(deck[i].pair)||b.classList.contains("open"))return;b.classList.add("open");b.textContent=deck[i].text;if(first===null){first={i,b};return}moves++;let second={i,b};if(deck[first.i].pair===deck[i].pair){matched.add(deck[i].pair);first.b.classList.remove("open");b.classList.remove("open");first.b.classList.add("matched");b.classList.add("matched");first=null;update();if(matched.size===12){$("memoryMsg").textContent=`太棒了！你用 ${moves} 次翻牌完成第一關！`;setTimeout(()=>{$("scenario").classList.remove("hidden");renderScenarios();$("scenario").scrollIntoView({behavior:"smooth",block:"start"})},650)}else $("memoryMsg").textContent="配對成功！再找下一組。"}else{lock=true;$("memoryMsg").textContent="還沒配對成功，再記一下位置！";setTimeout(()=>{first.b.classList.remove("open");second.b.classList.remove("open");first.b.textContent="福";second.b.textContent="福";first=null;lock=false;$("memoryMsg").textContent="繼續找下一組！"},1050)}update()}
+function renderScenarios(){$("scenarios").innerHTML="";const opts=shuffle(pairs.map(p=>p[1]));situations.forEach((s,i)=>{let div=document.createElement("div");div.className="scene";let p=document.createElement("p");p.textContent=`${i+1}. ${s[0]}`;let sel=document.createElement("select");sel.id="answer"+i;sel.innerHTML='<option value="">Choose a wish...</option>'+opts.map(o=>`<option>${o}</option>`).join("");let r=document.createElement("div");r.className="result";r.id="result"+i;div.append(p,sel,r);$("scenarios").appendChild(div)});$("finish").classList.add("hidden");$("scenarioScore").textContent="答對 0 / 8"}
+$("check").onclick=()=>{let score=0;situations.forEach((s,i)=>{let v=$("answer"+i).value,r=$("result"+i);if(v===s[1]){score++;r.className="result good";r.textContent="✓ Correct! "+s[1]}else{r.className="result bad";r.textContent=v?"Not quite. Answer: "+s[1]:"Please choose an answer. Correct answer: "+s[1]}});$("scenarioScore").textContent=`答對 ${score} / 8`;$("finish").classList.remove("hidden");$("finish").innerHTML=score===8?"🎉 Perfect! You are a New Year wish master!":`你答對 ${score} / 8 題！再試一次，挑戰滿分！`};
+$("reset").onclick=start;$("again").onclick=renderScenarios;start();
+</script>
+</body></html>
